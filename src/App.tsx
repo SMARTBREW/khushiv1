@@ -57,7 +57,12 @@ function PreserveTrailingSlash() {
       pathname.length > 1 && pathname.endsWith("/")
         ? pathname.slice(0, -1)
         : pathname;
-    if (LEGACY_REDIRECTS.some(([from]) => from === bare)) return;
+    if (
+      LEGACY_REDIRECTS.some(([from]) => from === bare) ||
+      EXTERNAL_REDIRECTS.some(([from]) => from === bare)
+    ) {
+      return;
+    }
     if (
       pathname !== "/" &&
       !pathname.endsWith("/") &&
@@ -125,6 +130,23 @@ const LEGACY_REDIRECTS = [
   ["/blog/general-duty-attendant", ARTICLES["general-duty-attendant"]],
 ] as const;
 
+const EXTERNAL_REDIRECTS = [
+  ["/handsthatheal", "https://rzp.io/rzp/handsthatheal"],
+  ["/theashadrive", "https://rzp.io/rzp/theashadrive"],
+] as const;
+
+function ExternalRedirect({ to }: { to: string }) {
+  useEffect(() => {
+    window.location.replace(to);
+  }, [to]);
+
+  return (
+    <p className="px-5 py-16 text-center text-khushii-gray">
+      Opening donation page…
+    </p>
+  );
+}
+
 export default function App() {
   return (
     <Providers>
@@ -180,6 +202,13 @@ export default function App() {
           <Route path="/privacy-policy-2/" element={<Privacy />} />
           {LEGACY_REDIRECTS.map(([from, to]) => (
             <Route key={from} path={from} element={<Navigate to={to} replace />} />
+          ))}
+          {EXTERNAL_REDIRECTS.map(([from, to]) => (
+            <Route
+              key={from}
+              path={from}
+              element={<ExternalRedirect to={to} />}
+            />
           ))}
         </Routes>
       </main>
